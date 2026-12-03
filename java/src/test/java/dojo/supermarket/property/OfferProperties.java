@@ -77,7 +77,6 @@ class OfferProperties {
         double expected = groups * price + (line.quantity() - groups * 2) * line.unitPrice();
         assertEquals(expected, single(line, new OfferSpec(SpecialOfferType.TWO_FOR_AMOUNT, price)).getTotalPrice(), EPS);
     }
-    @Disabled("KAN-52: vi phạm QT5")
     @Property void fiveForAmountMatchesFormula(@ForAll("lines") Line line, @ForAll("prices") double price) {
         double groups = Math.floor(line.quantity() / 5);
         double expected = groups * price + (line.quantity() - groups * 5) * line.unitPrice();

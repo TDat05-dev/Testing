@@ -8,13 +8,6 @@ import net.jqwik.api.Combinators;
 
 import java.util.List;
 
-/**
- * Bộ generator dùng chung cho toàn bộ property test và stateful test của nhóm.
- * Nguyên tắc: chỉ sinh dữ liệu HỢP LỆ theo nghiệp vụ, để lỗi tìm ra là lỗi thật của hệ thống,
- * không phải lỗi do dữ liệu test vô nghĩa.
- * Generator KHÔNG sinh tên sản phẩm: nơi dựng giỏ hàng tự đặt tên "sp0", "sp1"... theo vị trí,
- * nhờ vậy tên luôn khác nhau (FakeCatalog lưu giá theo tên, trùng tên sẽ ghi đè giá).
- */
 public final class SupermarketGenerators {
 
     private static final int MAX_LINES_PER_CART = 10;

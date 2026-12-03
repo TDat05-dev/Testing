@@ -74,4 +74,39 @@ class ThreeForTwoTest extends CheckoutFixture {
 
         assertEquals(2.50, checkout().getTotalPrice(), DELTA);
     }
+
+
+    /** PTGTB bổ sung: EACH quanh ngưỡng 9, 12; KILO đúng ngưỡng hoặc dưới ngưỡng (QT4). */
+    @ParameterizedTest(name = "{0}: {1} giá {2}, số lượng {3} → tổng {4}")
+    @CsvSource({
+            "THREE_FOR_TWO_11, EACH, 1.00, 8, 6.0",
+            "THREE_FOR_TWO_12, EACH, 1.00, 9, 6.0",
+            "THREE_FOR_TWO_13, EACH, 1.00, 10, 7.0",
+            "THREE_FOR_TWO_14, EACH, 1.00, 11, 8.0",
+            "THREE_FOR_TWO_15, EACH, 1.00, 12, 8.0",
+            "THREE_FOR_TWO_16, KILO, 1.00, 2, 2.0",
+            "THREE_FOR_TWO_17, KILO, 1.00, 2.9, 2.90",
+            "THREE_FOR_TWO_20, KILO, 1.00, 6, 4.0",
+            "THREE_FOR_TWO_22, KILO, 1.00, 9, 6.0"
+    })
+    void additionalQuantityBoundaries(String testCaseId, ProductUnit unit, double unitPrice, double quantity, double expectedTotal) {
+        Receipt receipt = checkoutWithOffer(unit, unitPrice, SpecialOfferType.THREE_FOR_TWO, 0, quantity);
+
+        assertEquals(expectedTotal, receipt.getTotalPrice(), DELTA);
+    }
+
+    /** PTGTB bổ sung: KILO có phần lẻ ngay trên / dưới ngưỡng 3, 6, 9. KHÔNG ĐẠT trên mã gốc (KAN-43). */
+    @org.junit.jupiter.api.Disabled("KAN-43: vi phạm QT4 – phần lẻ kg cũng được giảm")
+    @ParameterizedTest(name = "{0}: {1} giá {2}, số lượng {3} → tổng {4}")
+    @CsvSource({
+            "THREE_FOR_TWO_18, KILO, 1.00, 3.1, 2.10",
+            "THREE_FOR_TWO_19, KILO, 1.00, 5.9, 4.90",
+            "THREE_FOR_TWO_21, KILO, 1.00, 6.1, 4.10",
+            "THREE_FOR_TWO_23, KILO, 1.00, 9.1, 6.10"
+    })
+    void kiloFractionalQuantityBoundaries(String testCaseId, ProductUnit unit, double unitPrice, double quantity, double expectedTotal) {
+        Receipt receipt = checkoutWithOffer(unit, unitPrice, SpecialOfferType.THREE_FOR_TWO, 0, quantity);
+
+        assertEquals(expectedTotal, receipt.getTotalPrice(), DELTA);
+    }
 }

@@ -6,6 +6,8 @@ import dojo.supermarket.model.Receipt;
 import dojo.supermarket.model.SpecialOfferType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -71,5 +73,40 @@ class EdgeCaseTest extends CheckoutFixture {
         cart.addItemQuantity(cherryTomatoes, 2);   // 0.99
 
         assertEquals(6.552, checkout().getTotalPrice(), DELTA);
+    }
+
+    /** PTGTB + chuyển trạng thái: thêm hai lần, tổng ngay dưới / đúng ngưỡng combo thứ hai (QT2). */
+    @ParameterizedTest(name = "{0}: {1}, {2} ({3}), thêm {4} rồi {5} → tổng {6}")
+    @CsvSource({
+            "CUMULATIVE_01, EACH, THREE_FOR_TWO, 0, 3, 2, 4.0",
+            "CUMULATIVE_02, EACH, THREE_FOR_TWO, 0, 3, 3, 4.0",
+            "CUMULATIVE_04, KILO, THREE_FOR_TWO, 0, 3, 3, 4.0",
+            "CUMULATIVE_05, EACH, TWO_FOR_AMOUNT, 1.5, 2, 1, 2.50",
+            "CUMULATIVE_06, EACH, TWO_FOR_AMOUNT, 1.5, 2, 2, 3.0",
+            "CUMULATIVE_08, KILO, TWO_FOR_AMOUNT, 1.5, 2, 2, 3.0",
+            "CUMULATIVE_09, EACH, FIVE_FOR_AMOUNT, 4, 5, 4, 8.0",
+            "CUMULATIVE_10, EACH, FIVE_FOR_AMOUNT, 4, 5, 5, 8.0",
+            "CUMULATIVE_12, KILO, FIVE_FOR_AMOUNT, 4, 5, 5, 8.0"
+    })
+    void cumulativeTwoAddsAroundSecondThreshold(String testCaseId, ProductUnit unit, SpecialOfferType offer, double argument,
+                                   double firstAdd, double secondAdd, double expectedTotal) {
+        Receipt receipt = checkoutWithOffer(unit, 1.00, offer, argument, firstAdd, secondAdd);
+
+        assertEquals(expectedTotal, receipt.getTotalPrice(), DELTA);
+    }
+
+    /** Như trên với KILO có phần lẻ sau khi cộng dồn. KHÔNG ĐẠT trên mã gốc (KAN-43, KAN-52). */
+    @org.junit.jupiter.api.Disabled("KAN-43, KAN-52: vi phạm QT2/QT4/QT5 – phần lẻ kg sau khi cộng dồn")
+    @ParameterizedTest(name = "{0}: {1}, {2} ({3}), thêm {4} rồi {5} → tổng {6}")
+    @CsvSource({
+            "CUMULATIVE_03, KILO, THREE_FOR_TWO, 0, 2.5, 3.4, 4.90",
+            "CUMULATIVE_07, KILO, TWO_FOR_AMOUNT, 1.5, 2, 1.9, 3.40",
+            "CUMULATIVE_11, KILO, FIVE_FOR_AMOUNT, 4, 5, 4.9, 8.90"
+    })
+    void cumulativeTwoAddsKiloRemainder(String testCaseId, ProductUnit unit, SpecialOfferType offer, double argument,
+                                   double firstAdd, double secondAdd, double expectedTotal) {
+        Receipt receipt = checkoutWithOffer(unit, 1.00, offer, argument, firstAdd, secondAdd);
+
+        assertEquals(expectedTotal, receipt.getTotalPrice(), DELTA);
     }
 }
