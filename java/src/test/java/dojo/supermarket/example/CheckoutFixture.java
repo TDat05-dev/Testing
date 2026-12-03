@@ -6,6 +6,7 @@ import dojo.supermarket.model.Product;
 import dojo.supermarket.model.ProductUnit;
 import dojo.supermarket.model.Receipt;
 import dojo.supermarket.model.ShoppingCart;
+import dojo.supermarket.model.SpecialOfferType;
 import dojo.supermarket.model.SupermarketCatalog;
 import dojo.supermarket.model.Teller;
 
@@ -37,6 +38,20 @@ abstract class CheckoutFixture {
                 receipt.getTotalPrice(), totalDiscount(receipt),
                 receipt.getItems().size(), receipt.getDiscounts().size());
         return receipt;
+    }
+
+    /**
+     * Bổ sung 03/12/2026 – dùng cho các ca biên bổ sung:
+     * tạo 1 sản phẩm, gắn 1 khuyến mãi, thêm hàng một hoặc nhiều lần rồi thanh toán.
+     */
+    protected Receipt checkoutWithOffer(ProductUnit unit, double unitPrice, SpecialOfferType offer,
+                                        double argument, double... quantities) {
+        Product product = product(unit == ProductUnit.EACH ? "toothbrush" : "apples", unit, unitPrice);
+        teller.addSpecialOffer(offer, product, argument);
+        for (double quantity : quantities) {
+            cart.addItemQuantity(product, quantity);
+        }
+        return checkout();
     }
 
     /** Tổng số tiền được giảm trên hóa đơn (số dương). */

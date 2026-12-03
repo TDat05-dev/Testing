@@ -48,4 +48,21 @@ class TenPercentDiscountTest extends CheckoutFixture {
         assertEquals(0.99, receipt.getTotalPrice(), DELTA);
         assertTrue(receipt.getDiscounts().isEmpty());
     }
+
+
+    /** PTGTB bổ sung: 1% và 99% cho EACH; 0%, 1%, 99%, 100% cho KILO (QT7). */
+    @ParameterizedTest(name = "{0}: {2} × {3} {1}, giảm {4}% → tổng {5}")
+    @CsvSource({
+            "TEN_PERCENT_08, EACH, 10.00, 1, 1, 9.90",
+            "TEN_PERCENT_09, EACH, 10.00, 1, 99, 0.10",
+            "TEN_PERCENT_10, KILO, 10.00, 2.5, 0, 25.0",
+            "TEN_PERCENT_11, KILO, 10.00, 2.5, 1, 24.75",
+            "TEN_PERCENT_12, KILO, 10.00, 2.5, 99, 0.25",
+            "TEN_PERCENT_13, KILO, 10.00, 2.5, 100, 0.0"
+    })
+    void additionalPercentBoundaries(String testCaseId, ProductUnit unit, double unitPrice, double quantity, double percent, double expectedTotal) {
+        Receipt receipt = checkoutWithOffer(unit, unitPrice, SpecialOfferType.TEN_PERCENT_DISCOUNT, percent, quantity);
+
+        assertEquals(expectedTotal, receipt.getTotalPrice(), DELTA);
+    }
 }
